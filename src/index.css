@@ -1,4 +1,39 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Neutrals: slate -> soft indigo-tinted */
+  --color-slate-50: #f6f7fc;
+  --color-slate-100: #eceef8;
+  --color-slate-200: #dfe2f1;
+  --color-slate-300: #c5cae0;
+  --color-slate-400: #9ca3c2;
+  --color-slate-500: #707899;
+  --color-slate-600: #545c7e;
+  --color-slate-700: #3d4465;
+  --color-slate-800: #282e4b;
+  --color-slate-900: #181c34;
+
+  /* Accent: blue -> violet (focus rings, "In progress", links, drag highlight) */
+  --color-blue-50: #f5f3ff;
+  --color-blue-100: #ede9fe;
+  --color-blue-200: #ddd6fe;
+  --color-blue-300: #c4b5fd;
+  --color-blue-400: #a78bfa;
+  --color-blue-500: #8b5cf6;
+  --color-blue-600: #7c3aed;
+  --color-blue-700: #6d28d9;
+
+  /* Shape and depth */
+  --radius-lg: 0.7rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.4rem;
+  --shadow-sm: 0 1px 2px rgb(24 28 52 / 0.06), 0 2px 6px rgb(24 28 52 / 0.06);
+  --shadow-lg: 0 10px 30px rgb(24 28 52 / 0.14);
+  --shadow-xl: 0 24px 60px rgb(24 28 52 / 0.22);
+}
 
 html,
 body,
@@ -8,7 +43,47 @@ body,
 
 body {
   margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
+  font-family: var(--font-sans);
+  color: var(--color-slate-900);
+  background-color: var(--color-slate-50);
+  background-image: radial-gradient(1200px 400px at 50% -120px, #e6e1ff 0%, transparent 70%);
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-blue-200);
+}
+
+/* Primary buttons and the active nav tab get a violet gradient */
+button.bg-slate-900,
+a.bg-slate-900 {
+  background-image: linear-gradient(135deg, var(--color-blue-600), var(--color-blue-700));
+  box-shadow: 0 4px 14px rgb(124 58 237 / 0.3);
+}
+button.bg-slate-900:hover {
+  filter: brightness(1.08);
+}
+button.bg-slate-900:disabled {
+  box-shadow: none;
+}
+
+/* Clear keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--color-blue-500);
+  outline-offset: 2px;
+}
+
+/* Cards: subtle hover */
+[data-rfd-draggable-id] {
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+[data-rfd-draggable-id]:hover {
+  border-color: var(--color-blue-300);
+}
+
+/* Slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-slate-300) transparent;
 }
