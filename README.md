@@ -1,55 +1,52 @@
-# Kanban Board – Task Management
+# Kanban Board – Frontend
 
-A responsive, real-time Kanban board for team task management and progress tracking.
-Teams create workspaces, organise work across **Pending**, **In Progress** and **Completed** columns,
-collaborate with subtasks and comments, and follow progress on a productivity dashboard.
+A responsive Kanban board for team task management and progress tracking, built with React.
+Create workspaces, organise tasks across **Pending**, **In Progress** and **Completed**, collaborate with
+subtasks and comments, and monitor productivity on a live dashboard.
 
-> **Status:** this repository contains the complete **frontend**. It ships with a built-in demo
-> mode (browser storage) so the whole app is usable without a server, and a ready-made API client
-> for the Node.js / Express / Socket.io backend described below.
+This repository contains the **frontend application**. It runs fully in the browser using a built-in
+demo data layer, so no server is needed to use or demo it.
 
 ## Features
 
 **Authentication & workspaces**
-- Register / login with JWT, protected routes, automatic logout when the token expires (`401`)
+- Register and login, protected routes, session kept across reloads
 - Create workspaces and switch between them
-- Role-based access: **Admin** can invite members and delete tasks, **Member** can create and edit tasks
+- Roles: **Admin** can invite members and delete tasks, **Member** can create and edit tasks
 
-**Interactive Kanban board**
-- Drag and drop tasks between Pending, In Progress and Completed (`@hello-pangea/dnd`)
-- Optimistic updates: the UI moves instantly, then the new `status` and `order` are saved with `PUT /api/tasks/:id`
-- If saving fails the board re-syncs from the server
+**Kanban board**
+- Drag and drop tasks between Pending, In Progress and Completed
+- Positions are saved: tasks keep their order after a reload
+- Instant, optimistic updates while dragging
 - Search and filter by priority or assignee
 
-**Advanced task management**
-- Rich text description (bold, italic, underline, lists), sanitised before it is stored or shown
-- Priority levels, due dates, assignee
-- Overdue tasks are highlighted (due date in the past and not Completed)
-- Subtask checklist with progress bar
-- Comments with author and timestamp
+**Task management**
+- Create, edit and delete tasks
+- Rich text description (bold, italic, underline, bulleted and numbered lists)
+- Priority (Low, Medium, High), due date and assignee
+- Overdue tasks highlighted automatically
+- Subtask checklist with a progress bar
+- Comments with author and time
 
-**Real-time collaboration**
-- Socket.io client joins the workspace room and listens for `task_created`, `task_updated`, `task_deleted`
-- The Redux store updates immediately, no page reload
+**Real-time updates**
+- Changes made in one browser tab appear instantly in other open tabs, without a refresh
 
-**Analytics dashboard (Recharts)**
-- Total, completed, pending, in-progress and overdue counts
+**Dashboard**
+- Total, completed, pending, in-progress and overdue task counts
 - Overall completion percentage
-- Line chart: tasks completed over time (last 14 days)
-- Pie chart: task distribution by assignee
+- Line chart of tasks completed over time
+- Pie chart of tasks per assignee
 
 ## Tech stack
 
 | Area | Technology |
 |---|---|
 | UI | React 19, Vite |
-| State | Redux Toolkit, React Redux |
-| Routing | React Router 7 |
-| Styling | Tailwind CSS 4 |
+| State management | Redux Toolkit, React Redux |
+| Routing | React Router |
+| Styling | Tailwind CSS |
 | Drag and drop | @hello-pangea/dnd |
 | Charts | Recharts |
-| HTTP | Axios (JWT `Bearer` token interceptor) |
-| Real-time | Socket.io client |
 
 ## Getting started
 
@@ -60,122 +57,83 @@ npm install
 npm run dev
 ```
 
-The app starts on <http://localhost:5173>.
+Open <http://localhost:5173>.
 
-| Script | What it does |
+| Script | Description |
 |---|---|
 | `npm run dev` | Start the development server |
-| `npm run build` | Create a production build in `dist/` |
+| `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Run the linter |
 
-### Environment variables
+## How to use the app
 
-Create a `.env` file in the project root (all optional):
+1. **Register** an account and **log in**.
+2. Create a **workspace**. You become its Admin.
+3. Click **+ New task** (or the **+** on a column) to add tasks with a description, priority, due date and assignee.
+4. **Drag** tasks between columns. Click a task to edit it, add subtasks, or write comments.
+5. Open the **Dashboard** tab to see progress and charts.
 
-```
-VITE_USE_MOCK=true
-VITE_API_URL=/api
-VITE_SOCKET_URL=
-```
+To try **inviting a teammate**: log out, register a second account, log back in as the first, and use **Invite** with the second account's email.
+To see **live updates**: open the app in two browser tabs and change a task in one of them.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `VITE_USE_MOCK` | `true` | `true` = demo mode (data in browser localStorage). `false` = use the real backend |
-| `VITE_API_URL` | `/api` | Base URL of the REST API |
-| `VITE_SOCKET_URL` | same origin | Socket.io server URL |
-
-## Demo mode
-
-With `VITE_USE_MOCK=true` (the default) the app runs entirely in the browser. The demo backend mirrors the
-real API behaviour, including role checks, `401` / `403` errors and the ordering rule, so you can try every feature:
-
-1. Open the app and **register** an account, then create a **workspace**. You become its Admin.
-2. Create tasks, drag them between columns, add subtasks and comments, then open the **Dashboard**.
-3. To try **invites**: log out, register a second account, log back in as the first, and use **Invite** with the second account's email.
-4. To see **real-time updates**: open the app in two browser tabs and change a task in one tab. The other updates instantly.
-
-Demo data lives in the browser's localStorage. Clear site data to reset it.
+Data is stored in the browser (localStorage). Clear the site data to reset everything.
 
 ## Project structure
 
 ```
 src/
-├── app/store.js              Redux store
-├── features/
-│   ├── auth/                 login, register, logout
-│   ├── workspaces/           workspaces, members, roles
-│   ├── tasks/                tasks, drag and drop moves, subtasks, comments
-│   └── analytics/            dashboard data
-├── services/
-│   ├── api.js                chooses demo or real API
-│   ├── realApi.js            Axios client for the Express backend
-│   ├── mockApi.js            browser-only demo backend
-│   ├── socket.js             Socket.io client (and demo broadcast)
-│   └── config.js             environment settings
-├── hooks/useRealtime.js      subscribes the store to socket events
-├── components/               Board, Column, TaskCard, TaskModal, charts, ...
+├── app/
+│   └── store.js              Redux store
+├── features/                 Redux slices (state and actions)
+│   ├── auth/
+│   ├── workspaces/
+│   ├── tasks/
+│   └── analytics/
+├── components/               Reusable UI
+│   ├── Board, Column, TaskCard        drag-and-drop board
+│   ├── TaskModal, RichTextEditor      create and edit tasks
+│   ├── SubtaskList, CommentSection    task details
+│   ├── StatsCards, CompletionChart,
+│   │   AssigneeChart                  dashboard widgets
+│   └── Navbar, Layout, Modal, ...     app shell and shared UI
 ├── pages/                    Login, Register, Board, Dashboard
-└── utils/                    ordering rule, dates, sanitiser, constants
+├── services/                 data layer (api, demo backend, live updates)
+├── hooks/useRealtime.js      keeps the store in sync with live updates
+└── utils/                    ordering, dates, sanitiser, constants
 ```
 
-## Backend contract
+## How it works
 
-The API client (`src/services/realApi.js`) expects these endpoints. Protected routes need
-`Authorization: Bearer <JWT>`; errors use `{ "error": "message" }` with proper status codes.
+- **State:** Redux Toolkit slices hold the user, workspaces, tasks and analytics. Components read state with
+  selectors and change it by dispatching async actions.
+- **Drag and drop:** dropping a task moves it in the store immediately, then saves its new column and position.
+  If saving fails, the board reloads the correct data.
+- **Ordering:** each task has a position inside its column. Moving a task renumbers the affected columns so
+  positions never repeat (`src/utils/ordering.js`).
+- **Security:** rich text is sanitised before it is saved or shown, and a protected route sends logged-out users to the login page.
+- **Data layer:** all data access goes through `src/services/api.js`. The default is the browser-based demo
+  backend, so every feature works offline.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/auth/register` | Register, returns `{ token, user }` |
-| POST | `/api/auth/login` | Login, returns `{ token, user }` or `401` |
-| GET / POST | `/api/workspaces` | List my workspaces / create one |
-| GET | `/api/workspaces/:id` | Workspace with members |
-| POST | `/api/workspaces/:id/invite` | Invite a member (Admin only) |
-| GET / POST | `/api/workspaces/:id/tasks` | List / create tasks |
-| PUT | `/api/tasks/:id` | Update details, status or order |
-| DELETE | `/api/tasks/:id` | Delete a task (Admin only) |
-| POST | `/api/tasks/:id/subtasks` | Add a subtask |
-| PUT / DELETE | `/api/tasks/:id/subtasks/:subtaskId` | Update / remove a subtask |
-| POST | `/api/tasks/:id/comments` | Add a comment |
-| GET | `/api/workspaces/:id/analytics` | Dashboard statistics |
+## Connecting a backend (optional)
 
-Accessing a workspace you do not belong to returns `403 Forbidden`.
+The data layer is designed to switch to a REST and WebSocket server without changing any UI code.
+Create a `.env` file and set:
 
-**Socket.io events** (server to workspace room): `task_created`, `task_updated`, `task_deleted`.
-Clients send `join_workspace` / `leave_workspace` with the workspace id.
-
-**Ordering rule:** `order` is the 0-based position inside a column (workspace + status). When a task moves, the
-backend removes it from its old column, inserts it at the new index, and renumbers both columns so indices stay
-contiguous with no duplicates. The frontend applies the same rule (`src/utils/ordering.js`), so concurrent
-moves converge on the same result.
-
-**Overdue tasks:** a task is overdue when its UTC `dueDate` is in the past and its status is not `Done`.
-
-## Task data
-
-```json
-{
-  "id": "uuid",
-  "title": "Setup Database",
-  "description": "<p>rich text</p>",
-  "status": "Pending | Processing | Done",
-  "priority": "Low | Medium | High",
-  "dueDate": "2026-12-10T23:59:59.000Z",
-  "order": 0,
-  "workspaceId": "uuid",
-  "assigneeId": "uuid | null",
-  "subtasks": [{ "id": "uuid", "title": "...", "isCompleted": false, "taskId": "uuid" }],
-  "comments": [{ "id": "uuid", "content": "...", "userId": "uuid", "taskId": "uuid", "createdAt": "..." }]
-}
 ```
+VITE_USE_MOCK=false
+VITE_API_URL=/api
+```
+
+`src/services/realApi.js` lists the endpoints the frontend expects.
 
 ## Team
 
-Team 36 – Code Risers
+Team 3– Code Risers
 
 | Member | Responsibility |
 |---|---|
 | Arun | Foundation, authentication and workspaces |
-| Varshith| Kanban board and task features |
-| Dileep | API layer, real-time and dashboard |
+| Varshith | Kanban board and task features |
+| Dileep | Data layer, real-time updates and dashboard |
 
